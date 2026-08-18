@@ -1,4 +1,4 @@
-# flow-build-assistant
+# Power-flow-build-assistant
 
 A Microsoft Copilot Studio agent that turns "I need a flow that does X" into a
 verified, step-by-step Power Automate build guide — without inventing connector
