@@ -1,0 +1,220 @@
+mcs.metadata:
+  componentName: HTTP API Flow Intake
+  description: Collects external HTTP or API request details with an adaptive card.
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    displayName: HTTP API Flow Intake
+    includeInOnSelectIntent: false
+    triggerQueries:
+      - Build an HTTP flow
+      - Call an API from Power Automate
+      - Send an HTTP request
+      - Connect to an external service
+      - Webhook flow
+      - Use REST API in a flow
+
+  actions:
+    - kind: AdaptiveCardPrompt
+      id: adaptiveCardPrompt_httpApiFlowIntake
+      card: |
+        {
+          "type": "AdaptiveCard",
+          "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+          "version": "1.5",
+          "body": [
+            {
+              "type": "TextBlock",
+              "text": "HTTP or API flow request",
+              "weight": "Bolder",
+              "size": "Large",
+              "wrap": true
+            },
+            {
+              "type": "TextBlock",
+              "text": "Add only the details you know. Missing endpoint, auth, schema, or header values will be treated as placeholders.",
+              "isSubtle": true,
+              "spacing": "None",
+              "wrap": true
+            },
+            {
+              "type": "Input.Text",
+              "id": "businessGoal",
+              "label": "Business goal",
+              "placeholder": "Example: send approved purchase orders to ERP, create a ticket, or fetch shipment status",
+              "isRequired": true,
+              "errorMessage": "Enter the business goal"
+            },
+            {
+              "type": "Input.Text",
+              "id": "triggerEvent",
+              "label": "What starts the flow?",
+              "placeholder": "Example: manual button, new SharePoint item, scheduled run, or form submission",
+              "isRequired": true,
+              "errorMessage": "Enter what starts the flow"
+            },
+            {
+              "type": "Input.ChoiceSet",
+              "id": "method",
+              "label": "HTTP method",
+              "isRequired": true,
+              "errorMessage": "Select the HTTP method",
+              "style": "compact",
+              "choices": [
+                {
+                  "title": "GET",
+                  "value": "GET"
+                },
+                {
+                  "title": "POST",
+                  "value": "POST"
+                },
+                {
+                  "title": "PUT",
+                  "value": "PUT"
+                },
+                {
+                  "title": "PATCH",
+                  "value": "PATCH"
+                },
+                {
+                  "title": "DELETE",
+                  "value": "DELETE"
+                },
+                {
+                  "title": "Not sure",
+                  "value": "Not sure"
+                }
+              ]
+            },
+            {
+              "type": "Input.Text",
+              "id": "url",
+              "label": "Endpoint URL",
+              "placeholder": "Paste the URL if known, or write placeholder if you need to verify it",
+              "isRequired": true,
+              "errorMessage": "Enter the endpoint URL or placeholder"
+            },
+            {
+              "type": "Input.ChoiceSet",
+              "id": "authType",
+              "label": "Authentication",
+              "isRequired": true,
+              "errorMessage": "Select the authentication type",
+              "style": "compact",
+              "choices": [
+                {
+                  "title": "None",
+                  "value": "None"
+                },
+                {
+                  "title": "API key",
+                  "value": "API key"
+                },
+                {
+                  "title": "Bearer token or OAuth",
+                  "value": "Bearer token or OAuth"
+                },
+                {
+                  "title": "Basic authentication",
+                  "value": "Basic authentication"
+                },
+                {
+                  "title": "Other or not sure",
+                  "value": "Other or not sure"
+                }
+              ]
+            },
+            {
+              "type": "Input.Text",
+              "id": "headers",
+              "label": "Headers",
+              "placeholder": "Optional. Example: Content-Type: application/json. Do not paste secrets.",
+              "isMultiline": true
+            },
+            {
+              "type": "Input.Text",
+              "id": "body",
+              "label": "Request body",
+              "placeholder": "Optional. Paste a sample JSON body or describe the fields to send. Do not paste secrets.",
+              "isMultiline": true
+            },
+            {
+              "type": "Input.Text",
+              "id": "expectedResponse",
+              "label": "Expected response",
+              "placeholder": "Example: 201 Created with ticketId, 200 OK with shipment status, or unknown",
+              "isMultiline": true
+            },
+            {
+              "type": "Input.Text",
+              "id": "secretHandling",
+              "label": "Secret handling",
+              "placeholder": "Example: API key stored in connection, environment variable, key vault, or not sure"
+            },
+            {
+              "type": "Input.Text",
+              "id": "nextStep",
+              "label": "What should happen after the API call?",
+              "placeholder": "Example: update source item, send Teams message, email requester, or save response",
+              "isMultiline": true,
+              "isRequired": true,
+              "errorMessage": "Describe what should happen after the API call"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Action.Submit",
+              "title": "Plan API flow"
+            }
+          ]
+        }
+      output:
+        binding:
+          businessGoal: Topic.BusinessGoal
+          triggerEvent: Topic.TriggerEvent
+          method: Topic.Method
+          url: Topic.Url
+          authType: Topic.AuthType
+          headers: Topic.Headers
+          body: Topic.Body
+          expectedResponse: Topic.ExpectedResponse
+          secretHandling: Topic.SecretHandling
+          nextStep: Topic.NextStep
+      outputType:
+        properties:
+          businessGoal:
+            type: String
+          triggerEvent:
+            type: String
+          method:
+            type: String
+          url:
+            type: String
+          authType:
+            type: String
+          headers:
+            type: String
+          body:
+            type: String
+          expectedResponse:
+            type: String
+          secretHandling:
+            type: String
+          nextStep:
+            type: String
+
+    - kind: SendActivity
+      id: sendMessage_httpApiFlowReceived
+      activity: "Thanks - I have the API request shape and the post-call action."
+
+    - kind: AnswerQuestionWithAI
+      id: answerQuestionWithAI_httpApiFlowGuide
+      autoSend: true
+      userInput: |-
+        =Concatenate("Build me a Power Automate flow that calls an external HTTP API. Business goal: ", Topic.BusinessGoal, ". Trigger event: ", Topic.TriggerEvent, ". Method: ", Topic.Method, ". URL: ", Topic.Url, ". Authentication type: ", Topic.AuthType, ". Headers: ", If(IsBlank(Topic.Headers), "None specified.", Topic.Headers), ". Body: ", If(IsBlank(Topic.Body), "None specified.", Topic.Body), ". Expected response: ", If(IsBlank(Topic.ExpectedResponse), "Not specified.", Topic.ExpectedResponse), ". Secret handling: ", If(IsBlank(Topic.SecretHandling), "Not specified.", Topic.SecretHandling), ". What should happen after the API call: ", Topic.NextStep, ". Generate the full structured build guide using the format defined in the system instructions. Use placeholders for missing endpoint, auth, header, body, response, and secret details. Never invent endpoints, keys, schemas, headers, premium status, or licensing details.")
+
+    - kind: CancelAllDialogs
+      id: cancelAllDialogs_httpApiFlowIntake

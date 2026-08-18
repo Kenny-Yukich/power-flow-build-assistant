@@ -1,0 +1,197 @@
+mcs.metadata:
+  componentName: Approval Flow Intake
+  description: Collects approval workflow requirements with an adaptive card.
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    displayName: Approval Flow Intake
+    includeInOnSelectIntent: false
+    triggerQueries:
+      - Build an approval flow
+      - Create an approval workflow
+      - Approval automation
+      - Route approvals
+      - Manager approval flow
+      - Send something for approval
+
+  actions:
+    - kind: AdaptiveCardPrompt
+      id: adaptiveCardPrompt_approvalFlowIntake
+      card: |
+        {
+          "type": "AdaptiveCard",
+          "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+          "version": "1.5",
+          "body": [
+            {
+              "type": "TextBlock",
+              "text": "Approval flow request",
+              "weight": "Bolder",
+              "size": "Large",
+              "wrap": true
+            },
+            {
+              "type": "TextBlock",
+              "text": "Tell me what needs approval, who decides, and what should happen after each outcome.",
+              "isSubtle": true,
+              "spacing": "None",
+              "wrap": true
+            },
+            {
+              "type": "Input.ChoiceSet",
+              "id": "requestSource",
+              "label": "Where does the request start?",
+              "isRequired": true,
+              "errorMessage": "Select where the request starts",
+              "style": "compact",
+              "choices": [
+                {
+                  "title": "Microsoft Forms response",
+                  "value": "Microsoft Forms response"
+                },
+                {
+                  "title": "SharePoint or Lists item",
+                  "value": "SharePoint or Lists item"
+                },
+                {
+                  "title": "Email request",
+                  "value": "Email request"
+                },
+                {
+                  "title": "Dataverse row",
+                  "value": "Dataverse row"
+                },
+                {
+                  "title": "Manual request",
+                  "value": "Manual request"
+                },
+                {
+                  "title": "Other or not sure",
+                  "value": "Other or not sure"
+                }
+              ]
+            },
+            {
+              "type": "Input.Text",
+              "id": "requestDetails",
+              "label": "Request details",
+              "placeholder": "Example: purchase request list, PTO form, engineering change request, or invoice email mailbox",
+              "isRequired": true,
+              "errorMessage": "Enter what needs approval"
+            },
+            {
+              "type": "Input.Text",
+              "id": "approverRouting",
+              "label": "Who approves it?",
+              "placeholder": "Example: requester's manager, a named person, a Teams group, or approver listed on the record",
+              "isRequired": true,
+              "errorMessage": "Enter who should approve"
+            },
+            {
+              "type": "Input.Text",
+              "id": "approvalRules",
+              "label": "Rules for approval",
+              "placeholder": "Example: over 1000 needs department manager; IT requests go to help desk lead",
+              "isMultiline": true
+            },
+            {
+              "type": "Input.Text",
+              "id": "outcomeHandling",
+              "label": "What happens after approve or reject?",
+              "placeholder": "Example: update status, notify requester, create task, copy files, or stop the process",
+              "isMultiline": true,
+              "isRequired": true,
+              "errorMessage": "Describe what should happen after approval outcomes"
+            },
+            {
+              "type": "Input.ChoiceSet",
+              "id": "notifications",
+              "label": "Notifications",
+              "isMultiSelect": true,
+              "style": "expanded",
+              "choices": [
+                {
+                  "title": "Email",
+                  "value": "Email"
+                },
+                {
+                  "title": "Teams",
+                  "value": "Teams"
+                },
+                {
+                  "title": "Update the source record only",
+                  "value": "Update the source record only"
+                },
+                {
+                  "title": "Other",
+                  "value": "Other"
+                }
+              ]
+            },
+            {
+              "type": "Input.Text",
+              "id": "trackingLocation",
+              "label": "Where should status be tracked?",
+              "placeholder": "Example: the original list item, a Dataverse table, an Excel row, or an approval log",
+              "isRequired": true,
+              "errorMessage": "Enter where status should be tracked"
+            },
+            {
+              "type": "Input.Toggle",
+              "id": "needsAuditTrail",
+              "title": "Keep an audit trail of approvals and rejections",
+              "value": "Yes",
+              "valueOn": "Yes",
+              "valueOff": "No"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Action.Submit",
+              "title": "Plan approval flow"
+            }
+          ]
+        }
+      output:
+        binding:
+          requestSource: Topic.RequestSource
+          requestDetails: Topic.RequestDetails
+          approverRouting: Topic.ApproverRouting
+          approvalRules: Topic.ApprovalRules
+          outcomeHandling: Topic.OutcomeHandling
+          notifications: Topic.Notifications
+          trackingLocation: Topic.TrackingLocation
+          needsAuditTrail: Topic.NeedsAuditTrail
+      outputType:
+        properties:
+          requestSource:
+            type: String
+          requestDetails:
+            type: String
+          approverRouting:
+            type: String
+          approvalRules:
+            type: String
+          outcomeHandling:
+            type: String
+          notifications:
+            type: String
+          trackingLocation:
+            type: String
+          needsAuditTrail:
+            type: String
+
+    - kind: SendActivity
+      id: sendMessage_approvalFlowReceived
+      activity: "Thanks - I have the approval route and outcome details."
+
+    - kind: AnswerQuestionWithAI
+      id: answerQuestionWithAI_approvalFlowGuide
+      autoSend: true
+      userInput: |-
+        =Concatenate("Build me a Power Automate approval flow with this spec. Request source: ", Topic.RequestSource, ". Request details: ", Topic.RequestDetails, ". Approver routing: ", Topic.ApproverRouting, ". Approval rules: ", If(IsBlank(Topic.ApprovalRules), "None specified.", Topic.ApprovalRules), ". Outcome handling: ", Topic.OutcomeHandling, ". Notifications: ", If(IsBlank(Topic.Notifications), "Not specified.", Topic.Notifications), ". Status tracking location: ", Topic.TrackingLocation, ". Audit trail needed: ", Topic.NeedsAuditTrail, ". Generate the full structured build guide using the format defined in the system instructions. Do not invent exact approval action names, connector names, field labels, limits, or licensing details unless verified from official Microsoft documentation or provided by the user.")
+
+    - kind: CancelAllDialogs
+      id: cancelAllDialogs_approvalFlowIntake

@@ -1,0 +1,168 @@
+mcs.metadata:
+  componentName: Troubleshoot Flow Intake
+  description: Collects run failure details with an adaptive card before generating a troubleshooting guide.
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    displayName: Troubleshoot Flow Intake
+    includeInOnSelectIntent: false
+    triggerQueries:
+      - My flow failed
+      - Flow error
+      - Debug my flow
+      - Troubleshoot a Power Automate flow
+      - Fix my flow
+      - Why did my flow fail
+
+  actions:
+    - kind: AdaptiveCardPrompt
+      id: adaptiveCardPrompt_troubleshootFlowIntake
+      card: |
+        {
+          "type": "AdaptiveCard",
+          "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+          "version": "1.5",
+          "body": [
+            {
+              "type": "TextBlock",
+              "text": "Flow troubleshooting",
+              "weight": "Bolder",
+              "size": "Large",
+              "wrap": true
+            },
+            {
+              "type": "TextBlock",
+              "text": "Paste the error details you have. I will turn them into a focused troubleshooting path.",
+              "isSubtle": true,
+              "spacing": "None",
+              "wrap": true
+            },
+            {
+              "type": "Input.Text",
+              "id": "flowName",
+              "label": "Flow name or purpose",
+              "placeholder": "Example: Save vendor invoices to SharePoint",
+              "isRequired": true,
+              "errorMessage": "Enter the flow name or purpose"
+            },
+            {
+              "type": "Input.ChoiceSet",
+              "id": "failedStage",
+              "label": "Where does it seem to fail?",
+              "isRequired": true,
+              "errorMessage": "Select where the failure seems to happen",
+              "style": "compact",
+              "choices": [
+                {
+                  "title": "Trigger did not start",
+                  "value": "Trigger did not start"
+                },
+                {
+                  "title": "An action failed",
+                  "value": "An action failed"
+                },
+                {
+                  "title": "Condition or branch behaved wrong",
+                  "value": "Condition or branch behaved wrong"
+                },
+                {
+                  "title": "Connection or sign-in problem",
+                  "value": "Connection or sign-in problem"
+                },
+                {
+                  "title": "Permissions or access problem",
+                  "value": "Permissions or access problem"
+                },
+                {
+                  "title": "Not sure",
+                  "value": "Not sure"
+                }
+              ]
+            },
+            {
+              "type": "Input.Text",
+              "id": "connectorOrAction",
+              "label": "Connector, trigger, or action involved",
+              "placeholder": "Use the name shown in your flow if you can see it",
+              "isRequired": true,
+              "errorMessage": "Enter the connector, trigger, or action involved"
+            },
+            {
+              "type": "Input.Text",
+              "id": "errorMessage",
+              "label": "Error message or failed run detail",
+              "placeholder": "Paste the error text, status code, or failed action detail from run history",
+              "isMultiline": true,
+              "isRequired": true,
+              "errorMessage": "Paste the error message or describe the failure"
+            },
+            {
+              "type": "Input.Text",
+              "id": "expectedResult",
+              "label": "What should have happened?",
+              "placeholder": "Example: save the attachment, post a Teams message, update the list item status",
+              "isMultiline": true,
+              "isRequired": true,
+              "errorMessage": "Describe the expected result"
+            },
+            {
+              "type": "Input.Text",
+              "id": "recentChanges",
+              "label": "Recent changes",
+              "placeholder": "Optional. Example: password changed, renamed folder, new column, edited condition, moved file",
+              "isMultiline": true
+            },
+            {
+              "type": "Input.Text",
+              "id": "lastGoodRun",
+              "label": "Last known successful run",
+              "placeholder": "Optional. Example: yesterday at 3 PM, never, or unknown"
+            }
+          ],
+          "actions": [
+            {
+              "type": "Action.Submit",
+              "title": "Troubleshoot this flow"
+            }
+          ]
+        }
+      output:
+        binding:
+          flowName: Topic.FlowName
+          failedStage: Topic.FailedStage
+          connectorOrAction: Topic.ConnectorOrAction
+          errorMessage: Topic.ErrorMessage
+          expectedResult: Topic.ExpectedResult
+          recentChanges: Topic.RecentChanges
+          lastGoodRun: Topic.LastGoodRun
+      outputType:
+        properties:
+          flowName:
+            type: String
+          failedStage:
+            type: String
+          connectorOrAction:
+            type: String
+          errorMessage:
+            type: String
+          expectedResult:
+            type: String
+          recentChanges:
+            type: String
+          lastGoodRun:
+            type: String
+
+    - kind: SendActivity
+      id: sendMessage_troubleshootFlowReceived
+      activity: "Thanks - I have the failure details. I will focus on the existing flow rather than creating a new one."
+
+    - kind: AnswerQuestionWithAI
+      id: answerQuestionWithAI_troubleshootFlowGuide
+      autoSend: true
+      userInput: |-
+        =Concatenate("Troubleshoot this existing Power Automate flow. Flow name or purpose: ", Topic.FlowName, ". Where it seems to fail: ", Topic.FailedStage, ". Connector, trigger, or action involved: ", Topic.ConnectorOrAction, ". Error message or failed run detail: ", Topic.ErrorMessage, ". Expected result: ", Topic.ExpectedResult, ". Recent changes: ", If(IsBlank(Topic.RecentChanges), "None specified.", Topic.RecentChanges), ". Last known successful run: ", If(IsBlank(Topic.LastGoodRun), "Not specified.", Topic.LastGoodRun), ". Use the troubleshooting version of the structured format defined in the system instructions. Do not generate a new flow unless the fix requires rebuilding. Treat exact connector, action, trigger, field, licensing, and limit details as unverified unless they are provided by the user or verified from official Microsoft documentation.")
+
+    - kind: CancelAllDialogs
+      id: cancelAllDialogs_troubleshootFlowIntake

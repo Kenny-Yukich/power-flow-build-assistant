@@ -1,0 +1,150 @@
+mcs.metadata:
+  componentName: Share Flow Intake
+  description: Collects sharing, access, and ownership details with an adaptive card.
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    displayName: Share Flow Intake
+    includeInOnSelectIntent: false
+    triggerQueries:
+      - Share a flow
+      - Give someone access to a flow
+      - Let someone run a flow
+      - Add someone to my flow
+      - Transfer a flow
+      - Copy a flow to another user
+
+  actions:
+    - kind: AdaptiveCardPrompt
+      id: adaptiveCardPrompt_shareFlowIntake
+      card: |
+        {
+          "type": "AdaptiveCard",
+          "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+          "version": "1.5",
+          "body": [
+            {
+              "type": "TextBlock",
+              "text": "Flow sharing and access",
+              "weight": "Bolder",
+              "size": "Large",
+              "wrap": true
+            },
+            {
+              "type": "TextBlock",
+              "text": "Tell me what kind of access you want to give so I can guide the existing flow safely.",
+              "isSubtle": true,
+              "spacing": "None",
+              "wrap": true
+            },
+            {
+              "type": "Input.Text",
+              "id": "flowName",
+              "label": "Flow name or purpose",
+              "placeholder": "Example: Weekly inventory report",
+              "isRequired": true,
+              "errorMessage": "Enter the flow name or purpose"
+            },
+            {
+              "type": "Input.ChoiceSet",
+              "id": "sharingGoal",
+              "label": "What do you want the other person to do?",
+              "isRequired": true,
+              "errorMessage": "Select the sharing goal",
+              "style": "compact",
+              "choices": [
+                {
+                  "title": "Edit or manage the flow",
+                  "value": "Edit or manage the flow"
+                },
+                {
+                  "title": "Run the flow only",
+                  "value": "Run the flow only"
+                },
+                {
+                  "title": "Use the flow in another environment",
+                  "value": "Use the flow in another environment"
+                },
+                {
+                  "title": "Hand ownership or support to someone else",
+                  "value": "Hand ownership or support to someone else"
+                },
+                {
+                  "title": "Not sure",
+                  "value": "Not sure"
+                }
+              ]
+            },
+            {
+              "type": "Input.Text",
+              "id": "recipient",
+              "label": "Person, group, or team",
+              "placeholder": "Example: jane@contoso.com, Accounting team, or maintenance supervisors",
+              "isRequired": true,
+              "errorMessage": "Enter who needs access"
+            },
+            {
+              "type": "Input.Text",
+              "id": "environment",
+              "label": "Environment or workspace",
+              "placeholder": "Example: Default environment, production, test, or unknown"
+            },
+            {
+              "type": "Input.Text",
+              "id": "connectionNotes",
+              "label": "Connection or credential concerns",
+              "placeholder": "Optional. Example: flow uses my mailbox, SharePoint site access, service account, premium connector, or personal connection",
+              "isMultiline": true
+            },
+            {
+              "type": "Input.Text",
+              "id": "businessReason",
+              "label": "Reason for sharing",
+              "placeholder": "Optional. Example: vacation coverage, team handoff, production support, or audit requirement",
+              "isMultiline": true
+            }
+          ],
+          "actions": [
+            {
+              "type": "Action.Submit",
+              "title": "Create sharing guide"
+            }
+          ]
+        }
+      output:
+        binding:
+          flowName: Topic.FlowName
+          sharingGoal: Topic.SharingGoal
+          recipient: Topic.Recipient
+          environment: Topic.Environment
+          connectionNotes: Topic.ConnectionNotes
+          businessReason: Topic.BusinessReason
+      outputType:
+        properties:
+          flowName:
+            type: String
+          sharingGoal:
+            type: String
+          recipient:
+            type: String
+          environment:
+            type: String
+          connectionNotes:
+            type: String
+          businessReason:
+            type: String
+
+    - kind: SendActivity
+      id: sendMessage_shareFlowReceived
+      activity: "Thanks - I have the access goal and connection context."
+
+    - kind: AnswerQuestionWithAI
+      id: answerQuestionWithAI_shareFlowGuide
+      autoSend: true
+      userInput: |-
+        =Concatenate("Help with sharing or transferring access for this existing Power Automate flow. Flow name or purpose: ", Topic.FlowName, ". Sharing goal: ", Topic.SharingGoal, ". Person, group, or team: ", Topic.Recipient, ". Environment or workspace: ", If(IsBlank(Topic.Environment), "Not specified.", Topic.Environment), ". Connection or credential concerns: ", If(IsBlank(Topic.ConnectionNotes), "None specified.", Topic.ConnectionNotes), ". Business reason: ", If(IsBlank(Topic.BusinessReason), "Not specified.", Topic.BusinessReason), ". Use the sharing or existing-flow support version of the structured format defined in the system instructions. Do not tell the user to build a new flow unless that is the safest option. Treat exact menu labels, role names, connector behavior, licensing, and environment rules as unverified unless provided by the user or verified from official Microsoft documentation.")
+
+    - kind: CancelAllDialogs
+      id: cancelAllDialogs_shareFlowIntake

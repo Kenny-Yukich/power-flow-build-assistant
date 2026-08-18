@@ -1,0 +1,144 @@
+mcs.metadata:
+  componentName: Greeting
+  description: This topic is triggered when the user greets the agent.
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    displayName: Greeting
+    includeInOnSelectIntent: false
+    triggerQueries:
+      - Good afternoon
+      - Good morning
+      - Hello
+      - Hey
+      - Hi
+
+  actions:
+    - kind: SendActivity
+      id: sendMessage_abmysR
+      activity:
+        text:
+          - Hello, how can I help you today?
+        speak:
+          - Hello, <break strength="medium" /> how can I help?
+
+    - kind: AdaptiveCardPrompt
+      id: adaptiveCardPrompt_b7Xq4m
+      card: |
+        {
+          "type": "AdaptiveCard",
+          "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+          "version": "1.5",
+          "body": [
+            {
+              "type": "TextBlock",
+              "text": "Tell me about the flow you want to build",
+              "weight": "Bolder",
+              "size": "Large",
+              "wrap": true
+            },
+            {
+              "type": "TextBlock",
+              "text": "A few quick questions so I can generate a precise build guide.",
+              "isSubtle": true,
+              "spacing": "None",
+              "wrap": true
+            },
+            {
+              "type": "Input.ChoiceSet",
+              "id": "triggerEvent",
+              "label": "Trigger event",
+              "placeholder": "Select the event that should start the flow",
+              "isRequired": true,
+              "errorMessage": "Select a trigger event",
+              "style": "compact",
+              "choices": [
+                {
+                  "title": "Scheduled (recurring time)",
+                  "value": "Scheduled (recurring time)"
+                },
+                {
+                  "title": "When a record is created/updated (Dataverse, SharePoint, etc.)",
+                  "value": "When a record is created/updated (Dataverse, SharePoint, etc.)"
+                },
+                {
+                  "title": "When an email arrives (Outlook)",
+                  "value": "When an email arrives (Outlook)"
+                },
+                {
+                  "title": "When a form is submitted (Microsoft Forms)",
+                  "value": "When a form is submitted (Microsoft Forms)"
+                },
+                {
+                  "title": "Manual / button trigger",
+                  "value": "Manual / button trigger"
+                },
+                {
+                  "title": "Other (I'll describe it)",
+                  "value": "Other (I'll describe it)"
+                }
+              ]
+            },
+            {
+              "type": "Input.Text",
+              "id": "primaryConnector",
+              "label": "Primary connector",
+              "placeholder": "e.g. SharePoint, Outlook, Teams, Dataverse, Excel",
+              "isRequired": true,
+              "errorMessage": "Enter the primary connector"
+            },
+            {
+              "type": "Input.Text",
+              "id": "desiredFlow",
+              "label": "What should happen",
+              "placeholder": "Describe each action in order. Example: When a new item is added to the 'Purchase Orders' SharePoint list, post a Teams message to the 'Approvals' channel and send an email to the requester's manager.",
+              "isMultiline": true,
+              "isRequired": true,
+              "errorMessage": "Describe what the flow should do"
+            },
+            {
+              "type": "Input.Text",
+              "id": "conditions",
+              "label": "Any conditions or branches?",
+              "placeholder": "Optional. e.g. Only send the email if the amount is over $1,000.",
+              "isMultiline": true
+            }
+          ],
+          "actions": [
+            {
+              "type": "Action.Submit",
+              "title": "Generate my build guide"
+            }
+          ]
+        }
+      output:
+        binding:
+          triggerEvent: Topic.TriggerEvent
+          primaryConnector: Topic.PrimaryConnector
+          desiredFlow: Topic.DesiredFlow
+          conditions: Topic.Conditions
+      outputType:
+        properties:
+          triggerEvent:
+            type: String
+          primaryConnector:
+            type: String
+          desiredFlow:
+            type: String
+          conditions:
+            type: String
+
+    - kind: SendActivity
+      id: sendMessage_Kp3Wn8
+      activity: "Got it - building your flow guide for a {Topic.TriggerEvent} flow using {Topic.PrimaryConnector}. One moment while I put your structured build guide together..."
+
+    - kind: AnswerQuestionWithAI
+      id: answerQuestionWithAI_Mz7Vq2
+      autoSend: true
+      userInput: |-
+        =Concatenate("Build me a Power Automate flow with this spec. Trigger event: ", Topic.TriggerEvent, ". Primary connector: ", Topic.PrimaryConnector, ". What should happen: ", Topic.DesiredFlow, ". Conditions or branches: ", If(IsBlank(Topic.Conditions), "None specified.", Topic.Conditions), " Generate the full structured build guide using the format defined in the system instructions.")
+
+    - kind: CancelAllDialogs
+      id: cancelAllDialogs_01At22

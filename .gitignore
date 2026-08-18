@@ -1,0 +1,103 @@
+########################################################################
+# Copilot Studio export state — NEVER COMMIT
+#
+# .mcs/conn.json contains your Azure AD TenantId, EnvironmentId, AgentId,
+# Dataverse org URL, account object ID, and the exporting user's email
+# address. It is regenerated on every export and no reader of this repo
+# needs it. This block is the single most important thing in this file.
+########################################################################
+.mcs/
+**/.mcs/
+conn.json
+botdefinition.json
+changetoken.txt
+filechangetrack.json
+connectionreferences.mcs.yml
+
+# Solution packaging artifacts — carry publisher + environment identity
+customizations.xml
+solution.xml
+*_Solution.zip
+*.msapp
+*.cmt
+
+########################################################################
+# Secrets
+########################################################################
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.p12
+*.key
+secrets.json
+appsettings.json
+appsettings.*.json
+local.settings.json
+.npmrc
+.pypirc
+
+########################################################################
+# Data — no real records. eval/ fixtures are synthetic and committed.
+########################################################################
+*.xlsx
+*.xlsm
+*.xls
+*.mdb
+*.accdb
+*.bak
+*.db
+*.sqlite
+*.sqlite3
+*.parquet
+data/
+exports/
+!eval/*.csv
+
+########################################################################
+# Office / BI files — author, company, revision, hidden content in metadata
+########################################################################
+*.doc
+*.docx
+*.ppt
+*.pptx
+*.vsd
+*.vsdx
+*.msg
+*.oft
+*.pbix
+*.pbit
+
+########################################################################
+# Conversation transcripts and traces — real user utterances
+########################################################################
+transcripts/
+traces/
+*.transcript.json
+
+########################################################################
+# Audit artifacts — these quote what you are not publishing
+########################################################################
+audit.md
+audit.json
+*-audit.md
+*-audit.json
+denylist.yml
+sanitize*.py
+
+########################################################################
+# Environments and tooling
+########################################################################
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.vs/
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db

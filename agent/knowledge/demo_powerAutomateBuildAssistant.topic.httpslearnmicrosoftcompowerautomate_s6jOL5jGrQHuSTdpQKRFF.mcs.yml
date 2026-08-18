@@ -1,0 +1,7 @@
+mcs.metadata:
+  componentName: https://learn.microsoft.com/power-automate/
+  description: This knowledge source searches information on the web found in https://learn.microsoft.com/power-automate/ website
+kind: KnowledgeSourceConfiguration
+source:
+  kind: PublicSiteSearchSource
+  site: https://learn.microsoft.com/power-automate/

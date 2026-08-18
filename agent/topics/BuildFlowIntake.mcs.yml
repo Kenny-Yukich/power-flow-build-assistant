@@ -1,0 +1,192 @@
+mcs.metadata:
+  componentName: Build Flow Intake
+  description: Collects the core details for a new Power Automate flow request with an adaptive card.
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    displayName: Build Flow Intake
+    includeInOnSelectIntent: false
+    triggerQueries:
+      - Build a flow
+      - Create a flow
+      - Make a Power Automate flow
+      - Automate this process
+      - I need a new flow
+      - Help me build a Power Automate workflow
+
+  actions:
+    - kind: AdaptiveCardPrompt
+      id: adaptiveCardPrompt_buildFlowIntake
+      card: |
+        {
+          "type": "AdaptiveCard",
+          "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+          "version": "1.5",
+          "body": [
+            {
+              "type": "TextBlock",
+              "text": "New flow request",
+              "weight": "Bolder",
+              "size": "Large",
+              "wrap": true
+            },
+            {
+              "type": "TextBlock",
+              "text": "Share the core pieces and I will turn them into a structured Power Automate build guide.",
+              "isSubtle": true,
+              "spacing": "None",
+              "wrap": true
+            },
+            {
+              "type": "Input.ChoiceSet",
+              "id": "triggerEvent",
+              "label": "What starts the flow?",
+              "isRequired": true,
+              "errorMessage": "Select what starts the flow",
+              "style": "compact",
+              "choices": [
+                {
+                  "title": "Manual or button trigger",
+                  "value": "Manual or button trigger"
+                },
+                {
+                  "title": "Scheduled or recurring time",
+                  "value": "Scheduled or recurring time"
+                },
+                {
+                  "title": "New or changed record, file, or list item",
+                  "value": "New or changed record, file, or list item"
+                },
+                {
+                  "title": "Email arrives",
+                  "value": "Email arrives"
+                },
+                {
+                  "title": "Form is submitted",
+                  "value": "Form is submitted"
+                },
+                {
+                  "title": "Other or not sure",
+                  "value": "Other or not sure"
+                }
+              ]
+            },
+            {
+              "type": "Input.Text",
+              "id": "triggerDetails",
+              "label": "Trigger details",
+              "placeholder": "Example: every Monday at 7 AM, when a SharePoint item is created, or when an email arrives in a shared mailbox",
+              "isMultiline": true
+            },
+            {
+              "type": "Input.Text",
+              "id": "primaryConnector",
+              "label": "Primary connector or app",
+              "placeholder": "Example: SharePoint, Outlook, Teams, Dataverse, Excel",
+              "isRequired": true,
+              "errorMessage": "Enter the main connector or app"
+            },
+            {
+              "type": "Input.Text",
+              "id": "source",
+              "label": "Source",
+              "placeholder": "Where the data starts, such as a folder, list, mailbox, table, or form",
+              "isRequired": true,
+              "errorMessage": "Enter the source"
+            },
+            {
+              "type": "Input.Text",
+              "id": "destination",
+              "label": "Destination or result",
+              "placeholder": "Where the data should go, who should be notified, or what should be updated",
+              "isRequired": true,
+              "errorMessage": "Enter the destination or result"
+            },
+            {
+              "type": "Input.Text",
+              "id": "desiredFlow",
+              "label": "What should happen?",
+              "placeholder": "Describe the actions in order.",
+              "isMultiline": true,
+              "isRequired": true,
+              "errorMessage": "Describe what the flow should do"
+            },
+            {
+              "type": "Input.Text",
+              "id": "conditions",
+              "label": "Rules, filters, or branches",
+              "placeholder": "Optional. Example: only if status is Approved, skip files over 20 MB, or notify manager if amount is over 1000.",
+              "isMultiline": true
+            },
+            {
+              "type": "Input.ChoiceSet",
+              "id": "guideStyle",
+              "label": "Guide style",
+              "style": "compact",
+              "value": "Copilot prompt plus build steps",
+              "choices": [
+                {
+                  "title": "Copilot prompt plus build steps",
+                  "value": "Copilot prompt plus build steps"
+                },
+                {
+                  "title": "Beginner step-by-step",
+                  "value": "Beginner step-by-step"
+                },
+                {
+                  "title": "Concise builder checklist",
+                  "value": "Concise builder checklist"
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": "Action.Submit",
+              "title": "Build my guide"
+            }
+          ]
+        }
+      output:
+        binding:
+          triggerEvent: Topic.TriggerEvent
+          triggerDetails: Topic.TriggerDetails
+          primaryConnector: Topic.PrimaryConnector
+          source: Topic.Source
+          destination: Topic.Destination
+          desiredFlow: Topic.DesiredFlow
+          conditions: Topic.Conditions
+          guideStyle: Topic.GuideStyle
+      outputType:
+        properties:
+          triggerEvent:
+            type: String
+          triggerDetails:
+            type: String
+          primaryConnector:
+            type: String
+          source:
+            type: String
+          destination:
+            type: String
+          desiredFlow:
+            type: String
+          conditions:
+            type: String
+          guideStyle:
+            type: String
+
+    - kind: SendActivity
+      id: sendMessage_buildFlowReceived
+      activity: "Got it - I have the outline for a {Topic.TriggerEvent} flow using {Topic.PrimaryConnector}."
+
+    - kind: AnswerQuestionWithAI
+      id: answerQuestionWithAI_buildFlowGuide
+      autoSend: true
+      userInput: |-
+        =Concatenate("Build me a Power Automate flow with this spec. Trigger event: ", Topic.TriggerEvent, ". Trigger details: ", If(IsBlank(Topic.TriggerDetails), "Not specified.", Topic.TriggerDetails), ". Primary connector or app: ", Topic.PrimaryConnector, ". Source: ", Topic.Source, ". Destination or result: ", Topic.Destination, ". What should happen: ", Topic.DesiredFlow, ". Rules, filters, or branches: ", If(IsBlank(Topic.Conditions), "None specified.", Topic.Conditions), ". Preferred guide style: ", Topic.GuideStyle, ". Generate the full structured build guide using the format defined in the system instructions. Treat exact connector, action, trigger, field, licensing, and limit details as unverified unless they are provided by the user or verified from official Microsoft documentation.")
+
+    - kind: CancelAllDialogs
+      id: cancelAllDialogs_buildFlowIntake
